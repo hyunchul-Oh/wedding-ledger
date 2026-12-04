@@ -1,0 +1,19 @@
+{
+  "name": "축의금 스마트 장부",
+  "short_name": "축의금장부",
+  "description": "결혼식 현장 봉투 AI 스캔 및 음성 입력 축의금 장부",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F4F6",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
