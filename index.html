@@ -3,1737 +3,216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="축의금 장부" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#ffffff" />
   <title>축의금 스마트 장부</title>
 
-  <!-- 인라인 SVG 파비콘 및 애플 터치 아이콘 -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232563EB'/%3E%3Crect x='36' y='54' width='120' height='84' rx='14' fill='%23ffffff'/%3E%3Cpath d='M38 62l58 42 58-42' fill='none' stroke='%232563EB' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232563EB'/%3E%3Crect x='36' y='54' width='120' height='84' rx='14' fill='%23ffffff'/%3E%3Cpath d='M38 62l58 42 58-42' fill='none' stroke='%232563EB' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- PWA 매니페스트 및 앱 아이콘 연결 -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
-          },
-          colors: {
-            appbg: '#F2F4F6',
-            brand: '#2563EB',
-          },
-        },
-      },
-    };
-  </script>
+  <!-- 스마트폰 전체화면(주소창 숨김) 및 상단바 색상 -->
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="축의금장부" />
 
   <style>
-    /* 모바일 앱 네이티브 감각을 위한 기본 설정 */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    :root {
+      --bg: #F2F4F6;
+      --card: #FFFFFF;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --groom: #2563EB;
+      --groom-bg: #EFF6FF;
+      --bride: #E11D48;
+      --bride-bg: #FFF1F2;
+      --danger: #EF4444;
+      --success: #10B981;
+      --text: #191F28;
+      --text-sub: #6B7684;
+      --border: #E5E8EB;
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      background-color: #E5E7EB;
+      background: #E2E8F0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       overscroll-behavior-y: none;
-      -webkit-font-smoothing: antialiased;
     }
 
-    /* 모바일(500px 이하)에서는 100% 꽉 차게, PC/태블릿에서는 중앙 430px 스마트폰 프레임으로 고정 */
-    #app-shell {
-      width: 100%;
+    /* 모바일 100%, PC에서는 430px 앱 프레임 */
+    .app-shell {
       max-width: 430px;
-      height: 100dvh;
+      min-height: 100dvh;
       margin: 0 auto;
-      background-color: #F2F4F6;
+      background: var(--bg);
+      position: relative;
       display: flex;
       flex-direction: column;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.12);
     }
 
-    @media (max-width: 500px) {
-      html, body {
-        background-color: #F2F4F6;
-      }
-      #app-shell {
-        max-width: 100%;
-        box-shadow: none;
-      }
+    @media (max-width: 450px) {
+      html, body { background: var(--bg); }
+      .app-shell { max-width: 100%; box-shadow: none; }
     }
 
-    /* 상단 앱바 & 하단 탭바 Safe Area 대응 */
-    #top-appbar {
-      padding-top: env(safe-area-inset-top, 0px);
-      min-height: calc(52px + env(safe-area-inset-top, 0px));
-    }
-    #bottom-tabbar {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+    /* 상단 고정 앱바 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: calc(54px + var(--safe-top));
     }
 
-    /* 메인 스크롤 영역 */
-    #main-scroll {
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 메인 콘텐츠 */
+    .main {
       flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
+      padding: 14px 14px calc(86px + var(--safe-bottom));
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    #main-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* iOS Safari 입력 시 자동 확대 방지 (최소 16px 강제) */
-    input, textarea, select {
-      font-size: 16px !important;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    /* 토스트 및 바텀시트 애니메이션 */
-    @keyframes toastIn {
-      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
-      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    }
-    .toast-anim {
-      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes sheetUp {
-      0% { transform: translateY(100%); }
-      100% { transform: translateY(0); }
-    }
-    .sheet-anim {
-      animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
-</head>
-<body class="font-sans text-slate-900 select-none">
-
-  <!-- ========================================================= -->
-  <!-- 스마트폰 앱 셸 컨테이너 -->
-  <!-- ========================================================= -->
-  <div id="app-shell">
-
-    <!-- 상단 고정 앱바 (52px) -->
-    <header id="top-appbar" class="shrink-0 bg-white border-b border-slate-200/80 px-4 flex items-center justify-between z-30">
-      <div class="flex items-center gap-2">
-        <span class="text-[17px] font-extrabold tracking-tight text-slate-900">축의금 장부</span>
-        <span id="header-serial-badge" class="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-xs font-bold tabular-nums">No. 001</span>
-      </div>
-      <div class="text-right">
-        <span class="text-[11px] font-medium text-slate-400 mr-1">누적</span>
-        <span id="header-total-amount" class="text-[15px] font-extrabold text-slate-900 tabular-nums">0원</span>
-      </div>
-    </header>
-
-    <!-- 메인 스크롤 컨텐츠 영역 -->
-    <main id="main-scroll">
-
-      <!-- ======================================================= -->
-      <!-- TAB 1: 현장 입력 (3초 컷 입력) -->
-      <!-- ======================================================= -->
-      <section id="tab-input" class="p-3.5 pb-6 space-y-3">
-
-        <!-- 1. 신랑측 / 신부측 풀사이즈 세그먼트 토글 -->
-        <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1">
-          <button type="button" id="seg-groom" onclick="setSide('신랑측')"
-            class="py-2.5 rounded-xl text-[15px] font-bold transition-all">
-            신랑측
-          </button>
-          <button type="button" id="seg-bride" onclick="setSide('신부측')"
-            class="py-2.5 rounded-xl text-[15px] font-bold transition-all">
-            신부측
-          </button>
-        </div>
-
-        <!-- 2. 핵심 자동 입력 2분할 대형 버튼 카드 -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-3">
-          <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)" />
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <!-- 봉투 촬영 버튼 -->
-            <button type="button" onclick="triggerCamera()"
-              class="py-4 px-3 rounded-2xl bg-[#2563EB] active:scale-[0.97] text-white flex flex-col items-center justify-center gap-1.5 shadow-sm transition-transform">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <span class="text-[14px] font-bold">봉투 촬영</span>
-              <span class="text-[11px] text-blue-100 font-medium">AI 자동 인식</span>
-            </button>
-
-            <!-- 음성 입력 버튼 -->
-            <button type="button" id="btn-voice-input" onclick="toggleVoiceInput()"
-              class="py-4 px-3 rounded-2xl bg-slate-900 active:scale-[0.97] text-white flex flex-col items-center justify-center gap-1.5 shadow-sm transition-transform">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="23"></line>
-                <line x1="8" y1="23" x2="16" y2="23"></line>
-              </svg>
-              <span id="btn-voice-label" class="text-[14px] font-bold">음성 입력</span>
-              <span id="btn-voice-sub" class="text-[11px] text-slate-300 font-medium">말하면 자동 기입</span>
-            </button>
-          </div>
-
-          <!-- 음성 녹음 중 실시간 배너 -->
-          <div id="voice-recording-banner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="relative flex h-3 w-3">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-600"></span>
-                </span>
-                <span class="text-xs font-bold text-rose-700">듣고 있습니다... 말씀해 주세요</span>
-              </div>
-              <button type="button" onclick="stopVoiceInput()"
-                class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold active:scale-95">
-                완료
-              </button>
-            </div>
-            <div id="voice-live-transcript" class="text-sm font-bold text-slate-900 bg-white rounded-lg px-3 py-2 border border-rose-100 min-h-[38px] flex items-center">
-              <span class="text-slate-400 font-normal text-xs">예: "삼성건설 이건희 5만원"</span>
-            </div>
-          </div>
-
-          <!-- 접이식 음성 문장 테스트 아코디언 -->
-          <div class="pt-1 border-t border-slate-100">
-            <button type="button" onclick="toggleVoiceTestAccordion()"
-              class="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-slate-500">
-              <span>음성 문장 테스트 (마이크 없이 체험)</span>
-              <svg id="voice-test-chevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div id="voice-test-body" class="hidden pt-2 space-y-2">
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="runSampleVoice('삼성건설 이건희 5만원')"
-                  class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] text-xs font-bold active:scale-95">
-                  "삼성건설 이건희 5만원"
-                </button>
-                <button type="button" onclick="runSampleVoice('신부측 대학동기 김철수 십만원 식권 두장')"
-                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold active:scale-95">
-                  "신부측 대학동기 김철수 십만원 식권 두장"
-                </button>
-              </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="manual-voice-input" placeholder="직접 문장 입력 후 분석"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault();runManualVoiceTest();}"
-                  class="flex-1 px-3 py-2 rounded-xl bg-[#F2F4F6] text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]/30" />
-                <button type="button" onclick="runManualVoiceTest()"
-                  class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0 active:scale-95">
-                  분석
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. 입력 폼 카드 -->
-        <form id="entry-form" onsubmit="handleSaveEntry(event)" class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-4">
-
-          <!-- 봉투 썸네일 미리보기 (촬영 시 표시) -->
-          <div id="photo-preview-card" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-[#F2F4F6]">
-            <div class="relative w-16 h-16 rounded-lg overflow-hidden bg-slate-900 shrink-0 cursor-pointer" onclick="openPhotoZoom(STATE.currentThumbnail)">
-              <img id="photo-preview-img" src="" alt="봉투" class="w-full h-full object-cover" />
-              <!-- AI 분석 로딩 오버레이 -->
-              <div id="photo-loading-overlay" class="hidden absolute inset-0 bg-slate-900/75 flex items-center justify-center">
-                <svg class="animate-spin w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                </svg>
-              </div>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div id="photo-status-title" class="text-xs font-bold text-slate-800">봉투 사진 첨부됨</div>
-              <div id="photo-status-sub" class="text-[11px] text-slate-500 mt-0.5">사진을 탭하면 크게 볼 수 있습니다</div>
-              <div class="flex gap-2 mt-1.5">
-                <button type="button" onclick="triggerCamera()" class="text-[11px] font-bold text-[#2563EB]">다시 찍기</button>
-                <button type="button" onclick="clearPhoto()" class="text-[11px] font-bold text-rose-600">삭제</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 성명 & 소속 -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="input-name" class="block text-xs font-bold text-slate-500 mb-1.5">성명 <span class="text-rose-500">*</span></label>
-              <input type="text" id="input-name" required placeholder="홍길동" autocomplete="off"
-                class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] focus:bg-white focus:ring-2 focus:ring-[#2563EB] font-bold text-slate-900 outline-none transition-all" />
-            </div>
-            <div>
-              <label for="input-affiliation" class="block text-xs font-bold text-slate-500 mb-1.5">소속 / 관계</label>
-              <input type="text" id="input-affiliation" placeholder="삼성건설, 대학동기" autocomplete="off"
-                class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] focus:bg-white focus:ring-2 focus:ring-[#2563EB] font-medium text-slate-900 outline-none transition-all" />
-            </div>
-          </div>
-
-          <!-- 축의금 금액 입력 & 원터치 칩 -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="input-amount" class="text-xs font-bold text-slate-500">축의금 <span class="text-rose-500">*</span></label>
-              <span id="amount-korean-label" class="text-xs font-bold text-[#2563EB]"></span>
-            </div>
-
-            <div class="relative mb-2.5">
-              <input type="text" inputmode="numeric" id="input-amount" required placeholder="0"
-                oninput="handleAmountInput(this)"
-                class="w-full pl-4 pr-10 py-3.5 rounded-xl bg-[#F2F4F6] focus:bg-white focus:ring-2 focus:ring-[#2563EB] text-right font-extrabold text-slate-900 tabular-nums outline-none transition-all"
-                style="font-size: 22px !important;" />
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">원</span>
-            </div>
-
-            <!-- 원터치 금액 칩 버튼 (4x2) -->
-            <div class="grid grid-cols-4 gap-1.5" id="amount-chip-grid">
-              <button type="button" data-amount="30000" onclick="setAmount(30000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">3만</button>
-              <button type="button" data-amount="50000" onclick="setAmount(50000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">5만</button>
-              <button type="button" data-amount="100000" onclick="setAmount(100000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">10만</button>
-              <button type="button" data-amount="200000" onclick="setAmount(200000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">20만</button>
-              <button type="button" data-amount="300000" onclick="setAmount(300000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">30만</button>
-              <button type="button" data-amount="500000" onclick="setAmount(500000)" class="chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all">50만</button>
-              <button type="button" onclick="addAmount(50000)" class="py-2.5 rounded-xl bg-blue-50 text-[#2563EB] text-xs font-bold active:scale-95 transition-all">+5만</button>
-              <button type="button" onclick="setAmount(0)" class="py-2.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold active:scale-95 transition-all">초기화</button>
-            </div>
-          </div>
-
-          <!-- 식권 스테퍼 & 메모 -->
-          <div class="grid grid-cols-12 gap-2.5 items-end">
-            <div class="col-span-5">
-              <label class="block text-xs font-bold text-slate-500 mb-1.5">식권 수량</label>
-              <div class="flex items-center justify-between bg-[#F2F4F6] rounded-xl p-1">
-                <button type="button" onclick="adjustMealTickets(-1)"
-                  class="w-10 h-10 rounded-lg bg-white text-slate-800 font-bold text-lg shadow-sm active:scale-95 flex items-center justify-center">
-                  -
-                </button>
-                <span id="meal-ticket-display" class="text-[15px] font-extrabold text-slate-900 tabular-nums">1장</span>
-                <button type="button" onclick="adjustMealTickets(1)"
-                  class="w-10 h-10 rounded-lg bg-white text-slate-800 font-bold text-lg shadow-sm active:scale-95 flex items-center justify-center">
-                  +
-                </button>
-              </div>
-            </div>
-            <div class="col-span-7">
-              <label for="input-memo" class="block text-xs font-bold text-slate-500 mb-1.5">메모 (선택)</label>
-              <input type="text" id="input-memo" placeholder="대리전달, 답례품 등" autocomplete="off"
-                class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] focus:bg-white focus:ring-2 focus:ring-[#2563EB] text-slate-900 outline-none transition-all" />
-            </div>
-          </div>
-
-          <!-- 풀사이즈 주 저장 버튼 -->
-          <button type="submit" id="btn-save-entry"
-            class="w-full py-4 rounded-2xl bg-[#2563EB] active:scale-[0.98] text-white font-bold text-[16px] shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-transform">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span id="btn-save-label">저장하고 다음 봉투 (No. 001)</span>
-          </button>
-        </form>
-      </section>
-
-      <!-- ======================================================= -->
-      <!-- TAB 2: 장부 목록 -->
-      <!-- ======================================================= -->
-      <section id="tab-ledger" class="hidden p-3.5 pb-6 space-y-3">
-
-        <!-- 상단 3열 요약 카드 -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] grid grid-cols-3 text-center">
-          <div>
-            <div class="text-[11px] font-semibold text-slate-400">총 인원</div>
-            <div id="ledger-summary-count" class="text-[16px] font-extrabold text-slate-900 tabular-nums mt-0.5">0명</div>
-          </div>
-          <div class="border-x border-slate-100">
-            <div class="text-[11px] font-semibold text-slate-400">총 축의금</div>
-            <div id="ledger-summary-amount" class="text-[16px] font-extrabold text-[#2563EB] tabular-nums mt-0.5">0원</div>
-          </div>
-          <div>
-            <div class="text-[11px] font-semibold text-slate-400">총 식권</div>
-            <div id="ledger-summary-tickets" class="text-[16px] font-extrabold text-emerald-600 tabular-nums mt-0.5">0장</div>
-          </div>
-        </div>
-
-        <!-- 검색창 & 필터 칩 -->
-        <div class="space-y-2">
-          <div class="relative">
-            <svg class="w-4.5 h-4.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="ledger-search" oninput="renderLedger()" placeholder="이름, 소속, 봉투번호 검색"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white shadow-[0_2px_8px_rgba(15,23,42,0.03)] text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]/30" />
-          </div>
-          <div class="flex gap-1.5">
-            <button type="button" id="filter-all" onclick="setLedgerFilter('전체')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all">전체</button>
-            <button type="button" id="filter-groom" onclick="setLedgerFilter('신랑측')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all">신랑측</button>
-            <button type="button" id="filter-bride" onclick="setLedgerFilter('신부측')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all">신부측</button>
-          </div>
-        </div>
-
-        <!-- 리스트 컨테이너 -->
-        <div id="ledger-list" class="space-y-2">
-          <!-- 동적 렌더링 -->
-        </div>
-      </section>
-
-      <!-- ======================================================= -->
-      <!-- TAB 3: 정산 · 설정 -->
-      <!-- ======================================================= -->
-      <section id="tab-stats" class="hidden p-3.5 pb-6 space-y-3">
-
-        <!-- 신랑측 / 신부측 합계 비교 카드 -->
-        <div class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-400">총 축의금 합계</span>
-            <span id="stats-total-count" class="px-2.5 py-0.5 rounded-full bg-[#F2F4F6] text-slate-700 text-xs font-bold">총 0건</span>
-          </div>
-          <div id="stats-total-amount" class="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">0원</div>
-
-          <div class="grid grid-cols-2 gap-2.5 pt-2">
-            <div class="rounded-xl bg-blue-50/70 p-3">
-              <div class="text-xs font-bold text-[#2563EB]">신랑측</div>
-              <div id="stats-groom-amount" class="text-base font-extrabold text-slate-900 tabular-nums mt-1">0원</div>
-              <div id="stats-groom-count" class="text-[11px] font-medium text-slate-500 mt-0.5">0명 · 식권 0장</div>
-            </div>
-            <div class="rounded-xl bg-rose-50/70 p-3">
-              <div class="text-xs font-bold text-rose-600">신부측</div>
-              <div id="stats-bride-amount" class="text-base font-extrabold text-slate-900 tabular-nums mt-1">0원</div>
-              <div id="stats-bride-count" class="text-[11px] font-medium text-slate-500 mt-0.5">0명 · 식권 0장</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 금액대별 집계표 -->
-        <div class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
-          <h2 class="text-sm font-extrabold text-slate-900 mb-3">금액대별 정산 내역</h2>
-          <div class="overflow-hidden rounded-xl border border-slate-100">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-[#F2F4F6] text-slate-500">
-                <tr>
-                  <th class="py-2.5 px-3 font-bold">금액 구간</th>
-                  <th class="py-2.5 px-3 font-bold text-right">인원</th>
-                  <th class="py-2.5 px-3 font-bold text-right">소계</th>
-                </tr>
-              </thead>
-              <tbody id="stats-breakdown-body" class="divide-y divide-slate-100 tabular-nums">
-                <!-- 동적 렌더링 -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 내보내기 & 데이터 관리 -->
-        <div class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-2.5">
-          <h2 class="text-sm font-extrabold text-slate-900 mb-1">엑셀 내보내기 및 백업</h2>
-
-          <button type="button" onclick="exportToCSV()"
-            class="w-full py-3.5 rounded-xl bg-emerald-600 active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 transition-transform">
-            <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>엑셀(CSV) 다운로드</span>
-          </button>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="exportToJSON()"
-              class="py-3 rounded-xl bg-[#F2F4F6] active:scale-[0.98] text-slate-800 font-bold text-xs">
-              JSON 전체 백업
-            </button>
-            <button type="button" onclick="document.getElementById('json-import-input').click()"
-              class="py-3 rounded-xl bg-[#F2F4F6] active:scale-[0.98] text-slate-800 font-bold text-xs">
-              JSON 복원
-            </button>
-            <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" onchange="importFromJSON(event)" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="addSampleData()"
-              class="py-3 rounded-xl bg-blue-50 active:scale-[0.98] text-[#2563EB] font-bold text-xs">
-              샘플 데이터 추가
-            </button>
-            <button type="button" onclick="openResetModal()"
-              class="py-3 rounded-xl bg-rose-50 active:scale-[0.98] text-rose-600 font-bold text-xs">
-              전체 데이터 초기화
-            </button>
-          </div>
-        </div>
-
-        <!-- Gemini API 키 설정 (외부 배포용) -->
-        <div class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-2.5">
-          <h2 class="text-sm font-extrabold text-slate-900">AI API 키 설정 (선택)</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            현재 환경에서는 키를 입력하지 않아도 바로 AI 인식이 동작합니다. GitHub Pages 등에 단독 배포하실 경우 본인 Gemini API 키를 저장하세요.
-          </p>
-          <div class="flex gap-2">
-            <input type="password" id="custom-api-key" placeholder="AIzaSy... (미입력 시 기본 환경 사용)"
-              class="flex-1 px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]/30" />
-            <button type="button" onclick="saveCustomApiKey()"
-              class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0 active:scale-95">
-              저장
-            </button>
-          </div>
-        </div>
-
-        <!-- 휴대폰 홈 화면 추가 안내 -->
-        <div class="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-2">
-          <h2 class="text-sm font-extrabold text-slate-900">휴대폰 앱처럼 설치하기</h2>
-          <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <p><strong class="text-slate-800">아이폰 (Safari):</strong> 하단 공유 버튼 → <span class="font-semibold text-[#2563EB]">홈 화면에 추가</span></p>
-            <p><strong class="text-slate-800">갤럭시 (Chrome/삼성인터넷):</strong> 우측 상단 메뉴(⋮) → <span class="font-semibold text-[#2563EB]">홈 화면에 추가</span></p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- 하단 고정 탭바 (64px + safe-area) -->
-    <nav id="bottom-tabbar" class="shrink-0 bg-white border-t border-slate-200/80 grid grid-cols-3 z-30">
-      <button type="button" id="nav-input" onclick="switchTab('input')"
-        class="flex flex-col items-center justify-center gap-1 pt-2 pb-1 text-[#2563EB]">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
-        <span class="text-[11px] font-bold">현장 입력</span>
-      </button>
-
-      <button type="button" id="nav-ledger" onclick="switchTab('ledger')"
-        class="flex flex-col items-center justify-center gap-1 pt-2 pb-1 text-slate-400">
-        <div class="relative">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <span id="nav-ledger-badge" class="hidden absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2563EB] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
-        </div>
-        <span class="text-[11px] font-bold">장부 목록</span>
-      </button>
-
-      <button type="button" id="nav-stats" onclick="switchTab('stats')"
-        class="flex flex-col items-center justify-center gap-1 pt-2 pb-1 text-slate-400">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
-        </svg>
-        <span class="text-[11px] font-bold">정산·설정</span>
-      </button>
-    </nav>
-
-    <!-- 토스트 알림 컨테이너 -->
-    <div id="toast-container" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] w-full max-w-[380px] px-4 flex flex-col items-center gap-2"></div>
-
-    <!-- ========================================================= -->
-    <!-- 모바일 바텀시트: 내역 상세 보기 / 수정 / 삭제 -->
-    <!-- ========================================================= -->
-    <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center" onclick="if(event.target===this) closeEditModal()">
-      <div class="sheet-anim bg-white w-full max-w-[430px] rounded-t-3xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
-        <div class="pt-3 pb-2 flex justify-center">
-          <div class="w-10 h-1.5 rounded-full bg-slate-200"></div>
-        </div>
-        <div class="px-5 pb-3 flex items-center justify-between border-b border-slate-100">
-          <div class="flex items-center gap-2">
-            <span id="edit-modal-serial" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-xs font-bold tabular-nums">No. 001</span>
-            <h3 class="text-base font-extrabold text-slate-900">접수 내역 수정</h3>
-          </div>
-          <button type="button" onclick="closeEditModal()" class="p-1.5 text-slate-400">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          </button>
-        </div>
-
-        <div class="p-5 overflow-y-auto space-y-4">
-          <!-- 봉투 사진 -->
-          <div id="edit-photo-wrap" class="hidden rounded-2xl overflow-hidden bg-slate-900 cursor-pointer" onclick="openPhotoZoom(document.getElementById('edit-photo-img').src)">
-            <img id="edit-photo-img" src="" alt="봉투 사진" class="w-full max-h-48 object-contain" />
-          </div>
-
-          <form id="edit-form" onsubmit="handleUpdateEntry(event)" class="space-y-3.5">
-            <input type="hidden" id="edit-id" />
-
-            <div class="bg-[#F2F4F6] p-1 rounded-xl grid grid-cols-2 gap-1">
-              <button type="button" id="edit-side-groom" onclick="setEditSide('신랑측')" class="py-2 rounded-lg text-xs font-bold">신랑측</button>
-              <button type="button" id="edit-side-bride" onclick="setEditSide('신부측')" class="py-2 rounded-lg text-xs font-bold">신부측</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-500 mb-1">성명</label>
-                <input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] font-bold text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-500 mb-1">소속 / 관계</label>
-                <input type="text" id="edit-affiliation" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-500 mb-1">금액 (원)</label>
-                <input type="text" inputmode="numeric" id="edit-amount" required oninput="formatInputWithCommas(this)"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] font-extrabold text-right text-slate-900 tabular-nums outline-none focus:ring-2 focus:ring-[#2563EB]" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-500 mb-1">식권 수 (장)</label>
-                <input type="number" min="0" max="50" id="edit-tickets" required
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] font-extrabold text-right text-slate-900 tabular-nums outline-none focus:ring-2 focus:ring-[#2563EB]" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 mb-1">메모</label>
-              <input type="text" id="edit-memo" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] text-slate-900 outline-none focus:ring-2 focus:ring-[#2563EB]" />
-            </div>
-
-            <div class="flex gap-2 pt-2 pb-2">
-              <button type="button" onclick="confirmDeleteEntry()"
-                class="px-4 py-3.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-sm active:scale-95">
-                삭제
-              </button>
-              <button type="submit"
-                class="flex-1 py-3.5 rounded-2xl bg-[#2563EB] text-white font-bold text-sm active:scale-[0.98]">
-                수정 저장
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- 사진 확대 모달 -->
-    <div id="photo-zoom-modal" class="hidden fixed inset-0 z-[65] bg-black/90 flex items-center justify-center p-4" onclick="closePhotoZoom()">
-      <img id="photo-zoom-img" src="" alt="확대 사진" class="max-w-full max-h-[85dvh] rounded-xl object-contain" />
-      <button type="button" onclick="closePhotoZoom()" class="absolute top-6 right-5 px-3.5 py-1.5 rounded-full bg-white/20 text-white text-xs font-bold">닫기</button>
-    </div>
-
-    <!-- 커스텀 확인 모달 (alert / confirm 대체) -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-5">
-      <div class="bg-white w-full max-w-[330px] rounded-3xl p-5 shadow-2xl space-y-4">
-        <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">확인</h3>
-        <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeConfirmModal()"
-            class="flex-1 py-3 rounded-2xl bg-[#F2F4F6] text-slate-700 font-bold text-sm">
-            취소
-          </button>
-          <button type="button" id="confirm-modal-ok"
-            class="flex-1 py-3 rounded-2xl bg-rose-600 text-white font-bold text-sm">
-            확인
-          </button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    /**
-     * =========================================================================
-     * 1. 동적 PWA Web App Manifest 주입 (단일 HTML 홈화면 설치 지원)
-     * =========================================================================
-     */
-    (function injectManifest() {
-      try {
-        const manifest = {
-          name: '축의금 스마트 장부',
-          short_name: '축의금 장부',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#F2F4F6',
-          theme_color: '#ffffff',
-          orientation: 'portrait',
-          icons: [
-            {
-              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563EB'/%3E%3Crect x='96' y='144' width='320' height='224' rx='36' fill='%23ffffff'/%3E%3Cpath d='M104 166l152 110 152-110' fill='none' stroke='%232563EB' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'any maskable',
-            },
-          ],
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch {
-        // Manifest 생성 실패 시 무시
-      }
-    })();
-
-    /**
-     * =========================================================================
-     * 2. 앱 전역 상태 및 IndexedDB 영구 저장소
-     * =========================================================================
-     */
-    const STATE = {
-      entries: [],
-      currentSide: localStorage.getItem('wedding_last_side') || '신랑측',
-      mealTickets: 1,
-      currentThumbnail: null,
-      ledgerFilter: '전체',
-      editSide: '신랑측',
-      confirmCallback: null,
-      isRecording: false,
-      recognition: null,
-      latestTranscript: '',
-    };
-
-    const DB_NAME = 'WeddingLedgerMobileDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'entries';
-    let db = null;
-
-    function initDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e.target.error);
-      });
-    }
-
-    function dbGetAll() {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbPut(item) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const req = tx.objectStore(STORE_NAME).put(item);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbDelete(id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const req = tx.objectStore(STORE_NAME).delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbClear() {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const req = tx.objectStore(STORE_NAME).clear();
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    /**
-     * =========================================================================
-     * 3. 초기화 및 공통 유틸리티
-     * =========================================================================
-     */
-    window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        await initDB();
-        STATE.entries = await dbGetAll();
-        STATE.entries.sort((a, b) => b.serial - a.serial);
-      } catch {
-        showToast('저장소 초기화에 실패했습니다.', 'error');
-      }
-
-      setSide(STATE.currentSide);
-      setLedgerFilter('전체');
-      document.getElementById('custom-api-key').value = localStorage.getItem('wedding_custom_gemini_key') || '';
-      refreshAllViews();
-    });
-
-    function vibrate(ms = 25) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch {}
-      }
-    }
-
-    function formatKRW(num) {
-      return Number(num || 0).toLocaleString('ko-KR') + '원';
-    }
-
-    function formatSerial(num) {
-      return 'No. ' + String(num).padStart(3, '0');
-    }
-
-    function getNextSerial() {
-      if (!STATE.entries.length) return 1;
-      return Math.max(...STATE.entries.map((e) => e.serial || 0)) + 1;
-    }
-
-    function amountToKorean(num) {
-      if (!num || num <= 0) return '';
-      const man = Math.floor(num / 10000);
-      const rest = num % 10000;
-      if (man > 0 && rest === 0) return `${man.toLocaleString()}만원`;
-      if (man > 0) return `${man.toLocaleString()}만 ${rest.toLocaleString()}원`;
-      return `${num.toLocaleString()}원`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-slate-900';
-      toast.className = `toast-anim ${bg} text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-lg text-center max-w-full truncate`;
-      toast.textContent = message;
-      container.innerHTML = '';
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.2s';
-        setTimeout(() => toast.remove(), 220);
-      }, 2200);
-    }
-
-    /**
-     * =========================================================================
-     * 4. 탭 전환 및 상단/배지 갱신
-     * =========================================================================
-     */
-    function switchTab(tabName) {
-      vibrate(12);
-      ['input', 'ledger', 'stats'].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          navBtn.classList.remove('text-slate-400');
-          navBtn.classList.add('text-[#2563EB]');
-        } else {
-          navBtn.classList.remove('text-[#2563EB]');
-          navBtn.classList.add('text-slate-400');
-        }
-      });
-      document.getElementById('main-scroll').scrollTop = 0;
-      if (tabName === 'ledger') renderLedger();
-      if (tabName === 'stats') renderStats();
-    }
-
-    function refreshAllViews() {
-      const nextSerial = getNextSerial();
-      const serialText = formatSerial(nextSerial);
-      document.getElementById('header-serial-badge').textContent = serialText;
-      document.getElementById('btn-save-label').textContent = `저장하고 다음 봉투 (${serialText})`;
-
-      const totalAmount = STATE.entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-      document.getElementById('header-total-amount').textContent = formatKRW(totalAmount);
-
-      const badge = document.getElementById('nav-ledger-badge');
-      if (STATE.entries.length > 0) {
-        badge.textContent = STATE.entries.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      renderLedger();
-      renderStats();
-    }
-
-    /**
-     * =========================================================================
-     * 5. 현장 입력 폼 조작 (구분, 금액, 식권)
-     * =========================================================================
-     */
-    function setSide(side) {
-      STATE.currentSide = side;
-      localStorage.setItem('wedding_last_side', side);
-      const groomBtn = document.getElementById('seg-groom');
-      const brideBtn = document.getElementById('seg-bride');
-
-      if (side === '신랑측') {
-        groomBtn.className = 'py-2.5 rounded-xl text-[15px] font-extrabold bg-white text-[#2563EB] shadow-sm transition-all';
-        brideBtn.className = 'py-2.5 rounded-xl text-[15px] font-bold text-slate-500 transition-all';
-      } else {
-        brideBtn.className = 'py-2.5 rounded-xl text-[15px] font-extrabold bg-white text-rose-600 shadow-sm transition-all';
-        groomBtn.className = 'py-2.5 rounded-xl text-[15px] font-bold text-slate-500 transition-all';
-      }
-    }
-
-    function getAmountNumeric() {
-      const raw = document.getElementById('input-amount').value.replace(/[^0-9]/g, '');
-      return raw ? parseInt(raw, 10) : 0;
-    }
-
-    function setAmount(amount) {
-      vibrate(15);
-      const input = document.getElementById('input-amount');
-      input.value = amount > 0 ? amount.toLocaleString('ko-KR') : '';
-      updateAmountUI(amount);
-    }
-
-    function addAmount(delta) {
-      const next = getAmountNumeric() + delta;
-      setAmount(next);
-    }
 
-    function handleAmountInput(el) {
-      const raw = el.value.replace(/[^0-9]/g, '');
-      const num = raw ? parseInt(raw, 10) : 0;
-      el.value = num > 0 ? num.toLocaleString('ko-KR') : '';
-      updateAmountUI(num);
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
 
-    function updateAmountUI(num) {
-      document.getElementById('amount-korean-label').textContent = amountToKorean(num);
-      document.querySelectorAll('#amount-chip-grid .chip-btn').forEach((btn) => {
-        const val = Number(btn.dataset.amount);
-        if (val === num) {
-          btn.className = 'chip-btn py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold active:scale-95 transition-all shadow-sm';
-        } else {
-          btn.className = 'chip-btn py-2.5 rounded-xl bg-[#F2F4F6] text-slate-800 text-xs font-bold active:scale-95 transition-all';
-        }
-      });
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
     }
 
-    function adjustMealTickets(delta) {
-      vibrate(12);
-      STATE.mealTickets = Math.max(0, Math.min(30, STATE.mealTickets + delta));
-      document.getElementById('meal-ticket-display').textContent = `${STATE.mealTickets}장`;
+    .no-badge {
+      background: #191F28;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
     }
 
-    /**
-     * =========================================================================
-     * 6. 봉투 촬영 및 Gemini Vision AI 자동 인식
-     * =========================================================================
-     */
-    function triggerCamera() {
-      vibrate(15);
-      document.getElementById('camera-input').click();
+    /* 신랑/신부 세그먼트 토글 */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
     }
 
-    function clearPhoto() {
-      STATE.currentThumbnail = null;
-      document.getElementById('camera-input').value = '';
-      document.getElementById('photo-preview-card').classList.add('hidden');
+    .segment button {
+      border: none;
+      background: transparent;
+      padding: 11px 0;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    function openPhotoZoom(src) {
-      if (!src) return;
-      document.getElementById('photo-zoom-img').src = src;
-      document.getElementById('photo-zoom-modal').classList.remove('hidden');
+    .segment button.active-groom {
+      background: var(--card);
+      color: var(--groom);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
     }
 
-    function closePhotoZoom() {
-      document.getElementById('photo-zoom-modal').classList.add('hidden');
+    .segment button.active-bride {
+      background: var(--card);
+      color: var(--bride);
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.14);
     }
 
-    async function handleImageSelected(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      try {
-        // 1) 저장용 압축 썸네일 (480px) & AI 분석용 이미지 (1024px) 생성
-        const [thumbDataUrl, aiBase64] = await Promise.all([
-          resizeImage(file, 480, 0.72),
-          resizeImage(file, 1024, 0.82),
-        ]);
-
-        STATE.currentThumbnail = thumbDataUrl;
-        document.getElementById('photo-preview-img').src = thumbDataUrl;
-        document.getElementById('photo-preview-card').classList.remove('hidden');
-        document.getElementById('photo-loading-overlay').classList.remove('hidden');
-        document.getElementById('photo-status-title').textContent = 'AI가 봉투를 읽고 있습니다...';
-        document.getElementById('photo-status-sub').textContent = '잠시만 기다려 주세요';
-
-        // 2) Gemini Vision API 호출
-        const pureBase64 = aiBase64.split(',')[1];
-        const parsed = await analyzeEnvelopeWithGemini(pureBase64);
-
-        document.getElementById('photo-loading-overlay').classList.add('hidden');
-
-        if (parsed) {
-          if (parsed.name) document.getElementById('input-name').value = parsed.name;
-          if (parsed.affiliation) document.getElementById('input-affiliation').value = parsed.affiliation;
-          if (parsed.amount && Number(parsed.amount) > 0) setAmount(Number(parsed.amount));
-          if (parsed.memo) document.getElementById('input-memo').value = parsed.memo;
-
-          document.getElementById('photo-status-title').textContent = '봉투 인식 완료';
-          document.getElementById('photo-status-sub').textContent = '내용을 확인하고 저장해 주세요';
-          vibrate(30);
-          showToast('봉투 정보를 자동으로 입력했습니다.');
-        } else {
-          document.getElementById('photo-status-title').textContent = '봉투 사진 첨부됨';
-          document.getElementById('photo-status-sub').textContent = '직접 내용을 입력해 주세요';
-          showToast('글자 인식에 실패했습니다. 직접 입력해 주세요.', 'info');
-        }
-      } catch {
-        document.getElementById('photo-loading-overlay').classList.add('hidden');
-        showToast('이미지 처리 중 오류가 발생했습니다.', 'error');
-      }
-    }
-
-    function resizeImage(file, maxSize, quality) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > height && width > maxSize) {
-              height = Math.round((height * maxSize) / width);
-              width = maxSize;
-            } else if (height > maxSize) {
-              width = Math.round((width * maxSize) / height);
-              height = maxSize;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function analyzeEnvelopeWithGemini(base64Data) {
-      const apiKey = (localStorage.getItem('wedding_custom_gemini_key') || '').trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `한국 결혼식 축의금 봉투 사진입니다. 세로쓰기나 필기체를 포함해 아래 정보를 JSON으로 추출하세요.
-- name: 하객 성명 (없으면 "")
-- affiliation: 회사, 부서, 학교, 모임 등 소속/관계 (없으면 "")
-- amount: 봉투에 펜으로 적힌 금액이 있으면 원 단위 숫자 (예: 10 -> 100000, 5만 -> 50000, 없으면 null)
-- memo: 기타 특이사항 (없으면 "")`,
-              },
-              { inlineData: { mimeType: 'image/jpeg', data: base64Data } },
-            ],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              name: { type: 'STRING' },
-              affiliation: { type: 'STRING' },
-              amount: { type: 'NUMBER', nullable: true },
-              memo: { type: 'STRING' },
-            },
-            required: ['name', 'affiliation', 'memo'],
-          },
-        },
-      };
-
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (!res.ok) throw new Error('API Error');
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          return text ? JSON.parse(text) : null;
-        } catch {
-          if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
-        }
-      }
-      return null;
-    }
-
-    /**
-     * =========================================================================
-     * 7. 음성 입력 (Web Speech API + 1차 로컬 파서 + 2차 Gemini AI 보정)
-     * =========================================================================
-     */
-    function toggleVoiceInput() {
-      vibrate(20);
-      if (STATE.isRecording) {
-        stopVoiceInput();
-      } else {
-        startVoiceInput();
-      }
-    }
-
-    function startVoiceInput() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('이 브라우저는 음성 인식을 지원하지 않습니다.', 'error');
-        openVoiceTestAccordion();
-        return;
-      }
-
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.lang = 'ko-KR';
-        recognition.interimResults = true;
-        recognition.continuous = false;
-
-        STATE.recognition = recognition;
-        STATE.isRecording = true;
-        STATE.latestTranscript = '';
-
-        const btn = document.getElementById('btn-voice-input');
-        btn.className = 'py-4 px-3 rounded-2xl bg-rose-600 active:scale-[0.97] text-white flex flex-col items-center justify-center gap-1.5 shadow-sm transition-transform animate-pulse';
-        document.getElementById('btn-voice-label').textContent = '녹음 중지';
-        document.getElementById('btn-voice-sub').textContent = '듣고 있습니다...';
-        document.getElementById('voice-recording-banner').classList.remove('hidden');
-        document.getElementById('voice-live-transcript').innerHTML = '<span class="text-slate-400 font-normal text-xs">예: "삼성건설 이건희 5만원"</span>';
-
-        recognition.onresult = (event) => {
-          let transcript = '';
-          for (let i = 0; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          STATE.latestTranscript = transcript.trim();
-          document.getElementById('voice-live-transcript').textContent = STATE.latestTranscript || '...';
-        };
-
-        recognition.onerror = (event) => {
-          resetVoiceUI();
-          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            showToast('마이크 권한이 차단되었습니다. 아래 문장 테스트를 이용해 주세요.', 'error');
-            openVoiceTestAccordion();
-          } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            showToast('음성 인식에 실패했습니다. 다시 시도해 주세요.', 'error');
-          }
-        };
-
-        recognition.onend = () => {
-          const text = STATE.latestTranscript;
-          resetVoiceUI();
-          if (text) processVoiceText(text);
-        };
-
-        recognition.start();
-      } catch {
-        resetVoiceUI();
-        openVoiceTestAccordion();
-      }
-    }
-
-    function stopVoiceInput() {
-      if (STATE.recognition && STATE.isRecording) {
-        STATE.recognition.stop();
-      } else {
-        resetVoiceUI();
-      }
-    }
-
-    function resetVoiceUI() {
-      STATE.isRecording = false;
-      const btn = document.getElementById('btn-voice-input');
-      btn.className = 'py-4 px-3 rounded-2xl bg-slate-900 active:scale-[0.97] text-white flex flex-col items-center justify-center gap-1.5 shadow-sm transition-transform';
-      document.getElementById('btn-voice-label').textContent = '음성 입력';
-      document.getElementById('btn-voice-sub').textContent = '말하면 자동 기입';
-      document.getElementById('voice-recording-banner').classList.add('hidden');
-    }
-
-    function toggleVoiceTestAccordion() {
-      const body = document.getElementById('voice-test-body');
-      const chevron = document.getElementById('voice-test-chevron');
-      const isHidden = body.classList.toggle('hidden');
-      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-    }
-
-    function openVoiceTestAccordion() {
-      document.getElementById('voice-test-body').classList.remove('hidden');
-      document.getElementById('voice-test-chevron').style.transform = 'rotate(180deg)';
-    }
-
-    function runSampleVoice(sampleText) {
-      vibrate(15);
-      processVoiceText(sampleText);
-    }
-
-    function runManualVoiceTest() {
-      const input = document.getElementById('manual-voice-input');
-      const text = input.value.trim();
-      if (!text) return;
-      processVoiceText(text);
-      input.value = '';
-    }
-
-    async function processVoiceText(text) {
-      // 1차: 로컬 한국어 파서 즉시 반영
-      const localParsed = parseKoreanVoiceLocal(text);
-      applyParsedVoiceData(localParsed);
-      vibrate(25);
-      showToast(`인식됨: "${text}"`, 'info');
-
-      // 2차: Gemini AI 정밀 보정
-      const aiParsed = await parseVoiceWithGemini(text);
-      if (aiParsed && (aiParsed.name || aiParsed.amount)) {
-        applyParsedVoiceData(aiParsed);
-      }
-    }
-
-    function parseKoreanVoiceLocal(rawText) {
-      let text = String(rawText || '').trim();
-      const result = { side: null, affiliation: '', name: '', amount: null, mealTickets: null, memo: '' };
-
-      if (/신랑\s*(측|쪽|님)?/.test(text)) {
-        result.side = '신랑측';
-        text = text.replace(/신랑\s*(측|쪽|님)?/g, ' ');
-      } else if (/신부\s*(측|쪽|님)?/.test(text)) {
-        result.side = '신부측';
-        text = text.replace(/신부\s*(측|쪽|님)?/g, ' ');
-      }
-
-      const ticketMap = { '없음': 0, '안받음': 0, '영': 0, '한': 1, '하나': 1, '일': 1, '두': 2, '둘': 2, '이': 2, '세': 3, '셋': 3, '삼': 3, '네': 4, '넷': 4, '사': 4, '다섯': 5, '여섯': 6 };
-      const ticketRegex = /식권\s*(없음|안받음|\d+|한|하나|두|둘|세|셋|네|넷|다섯|여섯)\s*(장|매|개)?/;
-      const ticketMatch = text.match(ticketRegex);
-      if (ticketMatch) {
-        const val = ticketMatch[1];
-        result.mealTickets = /^\d+$/.test(val) ? parseInt(val, 10) : (ticketMap[val] ?? 1);
-        text = text.replace(ticketRegex, ' ');
-      }
-
-      const koreanAmounts = [
-        [/일?\s*백\s*만\s*원?/, 1000000],
-        [/오\s*십\s*만\s*원?/, 500000],
-        [/사\s*십\s*만\s*원?/, 400000],
-        [/삼\s*십\s*만\s*원?/, 300000],
-        [/이\s*십\s*오\s*만\s*원?/, 250000],
-        [/이\s*십\s*만\s*원?/, 200000],
-        [/십\s*오\s*만\s*원?/, 150000],
-        [/십\s*만\s*원?/, 100000],
-        [/칠\s*만\s*원?/, 70000],
-        [/오\s*만\s*원?/, 50000],
-        [/삼\s*만\s*원?/, 30000],
-      ];
-
-      const numMan = text.match(/(\d+(?:\.\d+)?)\s*만\s*원?/);
-      if (numMan) {
-        result.amount = Math.round(parseFloat(numMan[1]) * 10000);
-        text = text.replace(numMan[0], ' ');
-      } else {
-        const numWon = text.match(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원?/);
-        if (numWon) {
-          result.amount = parseInt(numWon[1].replace(/,/g, ''), 10);
-          text = text.replace(numWon[0], ' ');
-        } else {
-          for (const [re, val] of koreanAmounts) {
-            if (re.test(text)) {
-              result.amount = val;
-              text = text.replace(re, ' ');
-              break;
-            }
-          }
-        }
-      }
-
-      const tokens = text.replace(/축의금|축하금|현금|봉투/g, ' ').trim().split(/\s+/).filter(Boolean);
-      if (tokens.length === 1) {
-        result.name = tokens[0].replace(/님$/, '');
-      } else if (tokens.length >= 2) {
-        result.name = tokens[tokens.length - 1].replace(/님$/, '');
-        result.affiliation = tokens.slice(0, -1).join(' ');
-      }
-      return result;
-    }
-
-    async function parseVoiceWithGemini(transcript) {
-      const apiKey = (localStorage.getItem('wedding_custom_gemini_key') || '').trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `한국 결혼식 축의금 음성 발화를 JSON으로 분석하세요.
-발화: "${transcript}"
-- side: "신랑측" 또는 "신부측" (언급 없으면 null)
-- affiliation: 회사, 부서, 학교, 관계 (없으면 "")
-- name: 하객 성명 (없으면 "")
-- amount: 원 단위 숫자 (예: 5만원 -> 50000, 없으면 null)
-- mealTickets: 식권 장수 (없으면 null)
-- memo: 기타 메모 (없으면 "")`,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              side: { type: 'STRING', nullable: true },
-              affiliation: { type: 'STRING' },
-              name: { type: 'STRING' },
-              amount: { type: 'NUMBER', nullable: true },
-              mealTickets: { type: 'NUMBER', nullable: true },
-              memo: { type: 'STRING' },
-            },
-            required: ['affiliation', 'name', 'memo'],
-          },
-        },
-      };
-
-      try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        return text ? JSON.parse(text) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function applyParsedVoiceData(data) {
-      if (!data) return;
-      if (data.side === '신랑측' || data.side === '신부측') setSide(data.side);
-      if (data.name) document.getElementById('input-name').value = data.name;
-      if (data.affiliation) document.getElementById('input-affiliation').value = data.affiliation;
-      if (data.amount && Number(data.amount) > 0) setAmount(Number(data.amount));
-      if (data.mealTickets !== null && data.mealTickets !== undefined && !isNaN(data.mealTickets)) {
-        STATE.mealTickets = Math.max(0, Math.min(30, Number(data.mealTickets)));
-        document.getElementById('meal-ticket-display').textContent = `${STATE.mealTickets}장`;
-      }
-      if (data.memo) document.getElementById('input-memo').value = data.memo;
+    /* 촬영 / 음성 2분할 버튼 */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    /**
-     * =========================================================================
-     * 8. 저장 / 수정 / 삭제 (CRUD)
-     * =========================================================================
-     */
-    async function handleSaveEntry(event) {
-      event.preventDefault();
-      const name = document.getElementById('input-name').value.trim();
-      const affiliation = document.getElementById('input-affiliation').value.trim();
-      const amount = getAmountNumeric();
-      const memo = document.getElementById('input-memo').value.trim();
-
-      if (!name) {
-        showToast('성명을 입력해 주세요.', 'error');
-        return;
-      }
-      if (!amount || amount <= 0) {
-        showToast('축의금 액수를 입력해 주세요.', 'error');
-        return;
-      }
-
-      const entry = {
-        id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        serial: getNextSerial(),
-        side: STATE.currentSide,
-        name,
-        affiliation,
-        amount,
-        mealTickets: STATE.mealTickets,
-        memo,
-        thumbnail: STATE.currentThumbnail || null,
-        createdAt: new Date().toISOString(),
-      };
-
-      try {
-        await dbPut(entry);
-        STATE.entries.unshift(entry);
-        vibrate(35);
-
-        // 폼 초기화 (신랑/신부 구분은 유지)
-        document.getElementById('input-name').value = '';
-        document.getElementById('input-affiliation').value = '';
-        document.getElementById('input-memo').value = '';
-        setAmount(0);
-        STATE.mealTickets = 1;
-        document.getElementById('meal-ticket-display').textContent = '1장';
-        clearPhoto();
-
-        refreshAllViews();
-        document.getElementById('main-scroll').scrollTop = 0;
-        showToast(`${formatSerial(entry.serial)} ${entry.name}님 (${formatKRW(entry.amount)}) 저장 완료`);
-      } catch {
-        showToast('저장 중 오류가 발생했습니다.', 'error');
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 9. 장부 목록 렌더링 및 바텀시트 수정 모달
-     * =========================================================================
-     */
-    function setLedgerFilter(filter) {
-      STATE.ledgerFilter = filter;
-      const map = { '전체': 'filter-all', '신랑측': 'filter-groom', '신부측': 'filter-bride' };
-      Object.entries(map).forEach(([key, id]) => {
-        const btn = document.getElementById(id);
-        if (key === filter) {
-          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-all';
-        } else {
-          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-500 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all';
-        }
-      });
-      renderLedger();
-    }
-
-    function renderLedger() {
-      const q = (document.getElementById('ledger-search')?.value || '').trim().toLowerCase();
-      const filtered = STATE.entries.filter((e) => {
-        if (STATE.ledgerFilter !== '전체' && e.side !== STATE.ledgerFilter) return false;
-        if (!q) return true;
-        return (
-          (e.name || '').toLowerCase().includes(q) ||
-          (e.affiliation || '').toLowerCase().includes(q) ||
-          String(e.serial).includes(q)
-        );
-      });
-
-      const totalCount = filtered.length;
-      const totalAmount = filtered.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalTickets = filtered.reduce((s, e) => s + Number(e.mealTickets || 0), 0);
-
-      document.getElementById('ledger-summary-count').textContent = `${totalCount}명`;
-      document.getElementById('ledger-summary-amount').textContent = formatKRW(totalAmount);
-      document.getElementById('ledger-summary-tickets').textContent = `${totalTickets}장`;
-
-      const listEl = document.getElementById('ledger-list');
-      if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-2xl p-10 text-center space-y-2 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
-            <p class="text-sm font-bold text-slate-400">등록된 축의금 내역이 없습니다</p>
-            <p class="text-xs text-slate-400">현장 입력 탭에서 봉투를 촬영하거나 음성으로 입력해 보세요</p>
-          </div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered
-        .map((e) => {
-          const sideBadge =
-            e.side === '신랑측'
-              ? '<span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#2563EB] text-[10px] font-bold">신랑</span>'
-              : '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">신부</span>';
-
-          const photoIcon = e.thumbnail
-            ? `<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`
-            : '';
-
-          return `
-            <div onclick="openEditModal('${e.id}')"
-              class="bg-white rounded-2xl px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.03)] active:scale-[0.99] transition-transform flex items-center justify-between gap-3 cursor-pointer">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-bold text-slate-400 tabular-nums">${formatSerial(e.serial)}</span>
-                  ${sideBadge}
-                  ${photoIcon}
-                </div>
-                <div class="flex items-baseline gap-1.5 mt-1 truncate">
-                  <span class="text-[16px] font-extrabold text-slate-900">${escapeHtml(e.name)}</span>
-                  <span class="text-xs font-medium text-slate-500 truncate">${escapeHtml(e.affiliation || '')}</span>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-[16px] font-extrabold text-slate-900 tabular-nums">${formatKRW(e.amount)}</div>
-                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">식권 ${e.mealTickets}장</div>
-              </div>
-            </div>`;
-        })
-        .join('');
-    }
-
-    function openEditModal(id) {
-      const entry = STATE.entries.find((e) => e.id === id);
-      if (!entry) return;
-      vibrate(15);
-
-      document.getElementById('edit-id').value = entry.id;
-      document.getElementById('edit-modal-serial').textContent = formatSerial(entry.serial);
-      document.getElementById('edit-name').value = entry.name || '';
-      document.getElementById('edit-affiliation').value = entry.affiliation || '';
-      document.getElementById('edit-amount').value = Number(entry.amount || 0).toLocaleString('ko-KR');
-      document.getElementById('edit-tickets').value = entry.mealTickets ?? 1;
-      document.getElementById('edit-memo').value = entry.memo || '';
-      setEditSide(entry.side || '신랑측');
-
-      const photoWrap = document.getElementById('edit-photo-wrap');
-      if (entry.thumbnail) {
-        document.getElementById('edit-photo-img').src = entry.thumbnail;
-        photoWrap.classList.remove('hidden');
-      } else {
-        photoWrap.classList.add('hidden');
-      }
-
-      document.getElementById('edit-modal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      document.getElementById('edit-modal').classList.add('hidden');
-    }
-
-    function setEditSide(side) {
-      STATE.editSide = side;
-      const g = document.getElementById('edit-side-groom');
-      const b = document.getElementById('edit-side-bride');
-      if (side === '신랑측') {
-        g.className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-[#2563EB] shadow-sm';
-        b.className = 'py-2 rounded-lg text-xs font-bold text-slate-500';
-      } else {
-        b.className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-rose-600 shadow-sm';
-        g.className = 'py-2 rounded-lg text-xs font-bold text-slate-500';
-      }
-    }
-
-    function formatInputWithCommas(el) {
-      const raw = el.value.replace(/[^0-9]/g, '');
-      el.value = raw ? parseInt(raw, 10).toLocaleString('ko-KR') : '';
-    }
-
-    async function handleUpdateEntry(event) {
-      event.preventDefault();
-      const id = document.getElementById('edit-id').value;
-      const idx = STATE.entries.findIndex((e) => e.id === id);
-      if (idx === -1) return;
-
-      const updated = {
-        ...STATE.entries[idx],
-        side: STATE.editSide,
-        name: document.getElementById('edit-name').value.trim(),
-        affiliation: document.getElementById('edit-affiliation').value.trim(),
-        amount: parseInt(document.getElementById('edit-amount').value.replace(/[^0-9]/g, '') || '0', 10),
-        mealTickets: parseInt(document.getElementById('edit-tickets').value || '0', 10),
-        memo: document.getElementById('edit-memo').value.trim(),
-      };
-
-      await dbPut(updated);
-      STATE.entries[idx] = updated;
-      closeEditModal();
-      refreshAllViews();
-      vibrate(25);
-      showToast('수정 내용을 저장했습니다.');
-    }
-
-    function confirmDeleteEntry() {
-      const id = document.getElementById('edit-id').value;
-      openConfirmModal('내역 삭제', '이 축의금 내역을 삭제하시겠습니까?', async () => {
-        await dbDelete(id);
-        STATE.entries = STATE.entries.filter((e) => e.id !== id);
-        closeEditModal();
-        refreshAllViews();
-        showToast('내역이 삭제되었습니다.', 'info');
-      });
-    }
-
-    /**
-     * =========================================================================
-     * 10. 정산 통계, 엑셀(CSV) 내보내기, 백업/복원, 설정
-     * =========================================================================
-     */
-    function renderStats() {
-      const groom = STATE.entries.filter((e) => e.side === '신랑측');
-      const bride = STATE.entries.filter((e) => e.side === '신부측');
-
-      const totalAmount = STATE.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const groomAmount = groom.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const brideAmount = bride.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const groomTickets = groom.reduce((s, e) => s + Number(e.mealTickets || 0), 0);
-      const brideTickets = bride.reduce((s, e) => s + Number(e.mealTickets || 0), 0);
-
-      document.getElementById('stats-total-count').textContent = `총 ${STATE.entries.length}건`;
-      document.getElementById('stats-total-amount').textContent = formatKRW(totalAmount);
-      document.getElementById('stats-groom-amount').textContent = formatKRW(groomAmount);
-      document.getElementById('stats-groom-count').textContent = `${groom.length}명 · 식권 ${groomTickets}장`;
-      document.getElementById('stats-bride-amount').textContent = formatKRW(brideAmount);
-      document.getElementById('stats-bride-count').textContent = `${bride.length}명 · 식권 ${brideTickets}장`;
-
-      const buckets = [
-        { label: '5만원 미만', test: (a) => a < 50000 },
-        { label: '5만원', test: (a) => a === 50000 },
-        { label: '10만원', test: (a) => a === 100000 },
-        { label: '15~20만원', test: (a) => a > 100000 && a <= 200000 },
-        { label: '30~50만원', test: (a) => a > 200000 && a <= 500000 },
-        { label: '50만원 초과', test: (a) => a > 500000 },
-      ];
-
-      document.getElementById('stats-breakdown-body').innerHTML = buckets
-        .map((b) => {
-          const items = STATE.entries.filter((e) => b.test(Number(e.amount || 0)));
-          const sum = items.reduce((s, e) => s + Number(e.amount || 0), 0);
-          return `
-            <tr>
-              <td class="py-2.5 px-3 font-semibold text-slate-700">${b.label}</td>
-              <td class="py-2.5 px-3 text-right font-bold text-slate-900">${items.length}명</td>
-              <td class="py-2.5 px-3 text-right font-bold text-[#2563EB]">${formatKRW(sum)}</td>
-            </tr>`;
-        })
-        .join('');
+    .action-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 15px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
     }
 
-    function exportToCSV() {
-      if (!STATE.entries.length) {
-        showToast('내보낼 데이터가 없습니다.', 'error');
-        return;
-      }
-      const headers = ['봉투번호', '구분', '성명', '소속/관계', '축의금(원)', '식권(장)', '메모', '접수시각'];
-      const sorted = [...STATE.entries].sort((a, b) => a.serial - b.serial);
-      const rows = sorted.map((e) => [
-        formatSerial(e.serial),
-        e.side,
-        e.name,
-        e.affiliation || '',
-        e.amount,
-        e.mealTickets,
-        e.memo || '',
-        new Date(e.createdAt).toLocaleString('ko-KR'),
-      ]);
-
-      const csvContent =
-        '\uFEFF' +
-        [headers, ...rows]
-          .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
-          .join('\r\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `축의금_장부_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('엑셀(CSV) 파일을 다운로드했습니다.');
-    }
-
-    function exportToJSON() {
-      const blob = new Blob([JSON.stringify(STATE.entries, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `축의금_백업_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON 백업 파일을 저장했습니다.');
-    }
-
-    function importFromJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid');
-          for (const item of parsed) {
-            if (item && item.id) await dbPut(item);
-          }
-          STATE.entries = await dbGetAll();
-          STATE.entries.sort((a, b) => b.serial - a.serial);
-          refreshAllViews();
-          showToast(`${parsed.length}건의 데이터를 복원했습니다.`);
-        } catch {
-          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    async function addSampleData() {
-      const start = getNextSerial();
-      const samples = [
-        { side: '신랑측', name: '이건희', affiliation: '삼성건설', amount: 50000, mealTickets: 1, memo: '' },
-        { side: '신부측', name: '김철수', affiliation: '대학동기', amount: 100000, mealTickets: 2, memo: '부부 동반' },
-        { side: '신랑측', name: '박지성', affiliation: '직장동료', amount: 200000, mealTickets: 1, memo: '' },
-      ];
-      for (let i = 0; i < samples.length; i++) {
-        const entry = {
-          id: 'smp_' + Date.now() + '_' + i,
-          serial: start + i,
-          ...samples[i],
-          thumbnail: null,
-          createdAt: new Date().toISOString(),
-        };
-        await dbPut(entry);
-        STATE.entries.unshift(entry);
-      }
-      refreshAllViews();
-      vibrate(25);
-      showToast('테스트용 샘플 3건을 추가했습니다.');
-    }
-
-    function openResetModal() {
-      openConfirmModal('전체 데이터 초기화', '저장된 모든 축의금 내역과 사진이 영구 삭제됩니다. 계속하시겠습니까?', async () => {
-        await dbClear();
-        STATE.entries = [];
-        refreshAllViews();
-        showToast('모든 데이터를 초기화했습니다.', 'info');
-      });
-    }
-
-    function saveCustomApiKey() {
-      const key = document.getElementById('custom-api-key').value.trim();
-      localStorage.setItem('wedding_custom_gemini_key', key);
-      showToast(key ? 'API 키를 저장했습니다.' : '기본 환경 API 키로 설정했습니다.');
-    }
+    .action-btn:active { transform: scale(0.97); }
 
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirm-modal-title').textContent = title;
-      document.getElementById('confirm-modal-message').textContent = message;
-      STATE.confirmCallback = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
+    .btn-scan {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid #BFDBFE;
     }
 
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      STATE.confirmCallback = null;
+    .btn-voice {
+      background: #F0FDF4;
+      color: #059669;
+      border: 1.5px solid #A7F3D0;
     }
 
-    document.getElementById('confirm-modal-ok').addEventListener('click', async () => {
-      const cb = STATE.confirmCallback;
-      closeConfirmModal();
-      if (cb) await cb();
-    });
-  </script>
-</body>
-</html>
+    .btn-voice.listening {
